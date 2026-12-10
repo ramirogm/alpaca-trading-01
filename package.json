@@ -1,0 +1,33 @@
+{
+  "name": "alpaca-sma-rebalancer",
+  "version": "0.1.0",
+  "description": "A small rule-based ETF rebalancer (SMA20/SMA50) for Alpaca paper trading. Educational, simulated money only.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/cli.js",
+    "dev": "tsx src/cli.ts",
+    "dry-run": "tsx src/cli.ts --dry-run",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@alpacahq/alpaca-trade-api": "^6.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.16.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,58 @@
+name: Daily paper rebalance
+
+on:
+  schedule:
+    # Weekdays 14:45 UTC = 09:45 New York in winter (EST), 10:45 in summer (EDT).
+    # Both are inside regular market hours. Holidays are handled by the bot,
+    # which asks Alpaca's clock and exits early when the market is closed.
+    - cron: "45 14 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: compute and log the plan, place no orders"
+        type: boolean
+        default: true
+
+# Never run two rebalances at once. Queued runs wait instead of being cancelled.
+concurrency:
+  group: paper-rebalance
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rebalance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+      - name: Run rebalancer
+        env:
+          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
+          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+          APCA_API_BASE_URL: https://paper-api.alpaca.markets
+          # Scheduled runs trade (on paper). Manual runs default to a dry run.
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            node dist/cli.js --dry-run
+          else
+            node dist/cli.js
+          fi
+
+      - name: Upload run record
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: run-record-${{ github.run_id }}-${{ github.run_attempt }}
+          path: logs/
+          if-no-files-found: ignore
+          retention-days: 90
