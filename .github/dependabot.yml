@@ -4,6 +4,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Major TypeScript upgrades change the compiler and need a deliberate migration.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # @types/node must match the Node major the bot runs on (see .nvmrc), not the latest.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
