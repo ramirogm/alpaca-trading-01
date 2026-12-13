@@ -5,9 +5,7 @@ A small rule-based ETF rebalancer that runs once per trading day against an
 Alpaca's Trading and Market Data APIs as an outside developer. It is not a
 trading strategy recommendation.
 
-> **Disclaimer.** This trades simulated money on a paper account only. It is
-> educational. Nothing here is investment advice, and nothing here claims the
-> rule makes money.
+> **Disclaimer.** This is an excercise, not remotely any kind of investing platform or advice!!!.
 
 ## What it does
 
@@ -17,8 +15,8 @@ Once per trading day, while the market is open, it:
 2. Computes a 20-day and a 50-day simple moving average (SMA) for each.
 3. Builds a target portfolio:
    - a symbol is **on** while SMA20 > SMA50, and **off** otherwise;
-   - on symbols get equal weight, **capped at 20% of account equity** each;
-   - off symbols get 0%, and whatever is left stays in cash.
+   - `on` symbols get equal weight, **capped at 20% of account equity** each; ( 5 ETFs )
+   - `off` symbols get 0%, and whatever is left stays in cash.
 4. Reads current positions and equity from the paper account.
 5. Places the market orders needed to go from current to target, skipping any
    change smaller than **1% of equity** to avoid churn.
@@ -29,8 +27,7 @@ above its long-term trend, never more than a fifth of the account in any one
 of them.*
 
 With five symbols and a 20% cap, the cap always binds, so each on symbol targets
-exactly 20%. The code still implements "equal weight, then cap" in case the
-universe changes.
+exactly 20%. The code still implements "equal weight, then cap".
 
 ## Architecture
 
